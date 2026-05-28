@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hành Trình Tài Chính Đầu Đời Của Bé</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        /* CSS Reset & Cấu hình cơ bản */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Nunito', 'Segoe UI', sans-serif;
+            background-color: #e0f7fa;
+            background-image: radial-gradient(#b2ebf2 10%, transparent 10%);
+            background-size: 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            color: #333;
+        }
+
+        /* Khung Ứng dụng */
+        #app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100%;
+            max-height: 800px;
+            background-color: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        @media (min-width: 481px) {
+            #app-container {
+                height: 90vh;
+                border-radius: 30px;
+                border: 8px solid #fff;
+            }
+        }
+
+        /* Các màn hình (Scenes) */
+        .scene {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            position: relative;
+            background: linear-gradient(180deg, #e1f5fe 0%, #b3e5fc 100%);
+        }
+        .scene.active {
+            display: flex;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Nút bấm (Buttons) */
+        .btn {
+            background: #ff4081;
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #c2185b;
+            transition: transform 0.1s, box-shadow 0.1s;
+            text-align: center;
+            font-family: inherit;
+        }
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #c2185b;
+        }
+        .btn-green { background: #4caf50; box-shadow: 0 6px 0 #388e3c; }
+        .btn-green:active { box-shadow: 0 0 0 #388e3c; }
+        .btn-blue { background: #03a9f4; box-shadow: 0 6px 0 #0288d1; }
+        .btn-blue:active { box-shadow: 0 0 0 #0288d1; }
+        .btn:disabled {
+            background: #9e9e9e !important;
+            box-shadow: 0 6px 0 #616161 !important;
+            cursor: not-allowed;
+        }
+
+        /* --- MÀN 1: LÀM VIỆC --- */
+        #scene-1 { justify-content: center; align-items: center; text-align: center; overflow-y: auto;}
+        
+        .job-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+            width: 100%;
+        }
+        .job-card {
+            background: #fff;
+            border: 3px solid #64b5f6;
+            border-radius: 15px;
+            padding: 15px 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .job-card:active { transform: scale(0.95); }
+        .job-icon-small { font-size: 45px; margin-bottom: 10px; }
+        .job-name { font-weight: bold; color: #1565c0; font-size: 1rem; }
+
+        .work-area { margin: 20px 0; }
+        .work-icon { font-size: 100px; cursor: pointer; transition: transform 0.1s; display: inline-block; }
+        .work-icon:active { transform: scale(0.9); }
+        .progress-bar-container { width: 80%; height: 25px; background: #fff; border-radius: 15px; border: 3px solid #ff4081; overflow: hidden; margin: 15px auto 0; }
+        .progress-bar { width: 0%; height: 100%; background: #ff4081; transition: width 0.3s ease; }
+        
+        /* Hiệu ứng đồng tiền rơi */
+        .coin-effect {
+            position: absolute;
+            font-size: 30px;
+            animation: fallAndFade 1s forwards;
+            pointer-events: none;
+            z-index: 50;
+        }
+        @keyframes fallAndFade {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(150px) scale(0.5); opacity: 0; }
+        }
+
+        /* --- CSS CHO MINIGAME CÔNG VIỆC --- */
+        .minigame-area { 
+            position: relative; 
+            width: 100%; 
+            height: 220px; 
+            background: #f0f8ff; 
+            border: 3px dashed #90caf9; 
+            border-radius: 15px; 
+            margin: 15px 0; 
+            overflow: hidden;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .task-bubble {
+            position: absolute;
+            font-size: 35px;
+            cursor: pointer;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: transform 0.1s;
+            z-index: 10;
+            background: #fff;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            border: 2px solid #ff4081;
+        }
+        .task-bubble:active { transform: scale(0.8); background: #ffebee; }
+
+        /* --- MÀN 2 & 3: SIÊU THỊ & TIẾT KIỆM (Giữ nguyên) --- */
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #fff; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 20px; font-weight: bold; font-size: 1.1rem; border: 2px solid #4caf50; }
+        .wallet-amount { color: #d32f2f; font-size: 1.3rem; }
+        .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; overflow-y: auto; padding-bottom: 20px; }
+        
+        .product-card {
+            background: #fff;
+            border-radius: 15px;
+            padding: 15px 10px;
+            text-align: center;
+            border: 3px solid #e0e0e0;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+        .product-card:active { transform: scale(0.95); }
+        .product-icon { font-size: 50px; margin-bottom: 10px; }
+        .product-name { font-size: 1rem; font-weight: bold; margin-bottom: 5px; min-height: 44px; }
+        .product-price { color: #d32f2f; font-weight: bold; margin-bottom: 5px; font-size: 1.1rem; }
+        .product-old-price { text-decoration: line-through; color: #9e9e9e; font-size: 0.9rem; margin-bottom: 5px;}
+        .product-btn { padding: 8px; font-size: 0.9rem; border-radius: 12px; width: 100%;}
+        
+        /* Nút tăng giảm số lượng */
+        .qty-controls { display: flex; justify-content: space-between; align-items: center; width: 100%; background: #f5f5f5; border-radius: 12px; padding: 5px; border: 2px solid #e0e0e0;}
+        .qty-btn { width: 35px; height: 35px; border-radius: 10px; border: none; color: white; font-size: 1.2rem; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 0 rgba(0,0,0,0.2); transition: transform 0.1s, box-shadow 0.1s;}
+        .qty-btn:active { transform: translateY(4px); box-shadow: 0 0 0 rgba(0,0,0,0.2); }
+        .qty-btn-minus { background: #f44336; }
+        .qty-btn-plus { background: #4caf50; }
+        .qty-val { font-size: 1.1rem; font-weight: bold; color: #333; }
+        
+        .discount-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 5px 8px;
+            border-radius: 10px;
+            transform: rotate(15deg);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            animation: pulse 1s infinite alternate;
+            z-index: 10;
+        }
+        .badge-red { background: #f44336; }
+        .badge-purple { background: #9c27b0; }
+        .badge-green { background: #4caf50; }
+        .badge-blue { background: #2196f3; }
+        .badge-orange { background: #ff9800; }
+        .badge-gold { background: #ffb300; color: #fff; }
+
+        @keyframes pulse {
+            from { transform: rotate(15deg) scale(1); }
+            to { transform: rotate(15deg) scale(1.1); }
+        }
+
+        #scene-3 { justify-content: center; align-items: center; text-align: center; background: linear-gradient(180deg, #fff9c4 0%, #ffecb3 100%); }
+        .piggy-bank { font-size: 120px; cursor: pointer; transition: transform 0.1s; margin: 30px 0; display: inline-block; }
+        .piggy-bank.shake { animation: shakePiggy 0.5s ease-in-out; }
+        
+        @keyframes shakePiggy {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-10deg) scale(1.1); }
+            50% { transform: rotate(10deg) scale(1.1); }
+            75% { transform: rotate(-10deg) scale(1.1); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+
+        .money-to-save { font-size: 40px; margin-bottom: 20px; }
+        .money-fly {
+            position: absolute;
+            font-size: 30px;
+            animation: flyToPiggy 0.8s forwards;
+            z-index: 10;
+        }
+        
+        @keyframes flyToPiggy {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(0, -150px) scale(0.2); opacity: 0; }
+        }
+
+        /* --- MODAL & TOAST --- */
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .overlay.active { display: flex; }
+        
+        .modal {
+            background: #fff;
+            padding: 30px 20px;
+            border-radius: 25px;
+            text-align: center;
+            width: 85%;
+            border: 5px solid #ffca28;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal h2 { color: #ff9800; margin-bottom: 15px; font-size: 1.5rem; }
+        .modal p { font-size: 1.1rem; margin-bottom: 20px; line-height: 1.5; color: #444; }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .toast {
+            position: absolute;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #d32f2f;
+            color: #fff;
+            padding: 15px 20px;
+            border-radius: 15px;
+            font-weight: bold;
+            text-align: center;
+            width: 90%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 150;
+        }
+        .toast.show { bottom: 20px; }
+
+        /* Bảng thành tích */
+        .report-card {
+            background: #f1f8e9;
+            border: 2px dashed #8bc34a;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+        }
+        .report-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+            color: #33691e;
+            font-weight: bold;
+        }
+        .rank-title {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #e91e63;
+            margin: 10px 0;
+            text-transform: uppercase;
+            text-shadow: 1px 1px 0px #fce4ec;
+            animation: pulse 1.5s infinite alternate;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <!-- ================= MÀN 1: LÀM VIỆC KIẾM TIỀN ================= -->
+        <div id="scene-1" class="scene active">
+            <h1 style="color: #1976d2; font-size: 1.8rem; margin-bottom: 5px;">Tiền đến từ đâu?</h1>
+            
+            <!-- Bước 1: Chọn nghề -->
+            <div id="job-selection-area">
+                <p style="font-size: 1.1rem; color: #555;">Tiền không tự nhiên sinh ra, mà đến từ sức lao động đấy! Ba mẹ của bé làm công việc gì nào?</p>
+                
+                <div class="job-grid">
+                    <div class="job-card" onclick="selectJob('💻', 'Làm văn phòng')">
+                        <div class="job-icon-small">💻</div>
+                        <div class="job-name">Làm văn phòng</div>
+                    </div>
+                    <div class="job-card" onclick="selectJob('🏪', 'Bán hàng')">
+                        <div class="job-icon-small">🏪</div>
+                        <div class="job-name">Bán hàng</div>
+                    </div>
+                    <div class="job-card" onclick="selectJob('👨‍🏫', 'Dạy học')">
+                        <div class="job-icon-small">👨‍🏫</div>
+                        <div class="job-name">Dạy học</div>
+                    </div>
+                    <div class="job-card" onclick="selectJob('👷', 'Xây dựng')">
+                        <div class="job-icon-small">👷</div>
+                        <div class="job-name">Xây dựng</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bước 2: Phụ giúp làm việc (Ban đầu ẩn đi) -->
+            <div id="work-action-area" style="display: none; flex-direction: column; align-items: center; width: 100%; margin-top: 20px;">
+                <p style="font-size: 1.1rem; color: #1976d2; font-weight: bold;">
+                    Bé hãy nhanh tay bắt 10 công việc đang hiện ra để giúp ba mẹ <span id="selected-job-text" style="color: #ff4081;">...</span> nhé!
+                </p>
+                
+                <!-- Khu vực chứa Minigame -->
+                <div class="minigame-area" id="minigame-area">
+                    <p id="minigame-instruction" style="position: absolute; width: 100%; top: 40%; color: #999; font-style: italic;">Đang chuẩn bị công việc...</p>
+                </div>
+
+                <div style="font-weight: bold; color: #ff4081;">Tiến độ công việc</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="work-progress"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MÀN 2: ĐI SIÊU THỊ ================= -->
+        <div id="scene-2" class="scene">
+            <div class="header">
+                <div>🛒 Giỏ hàng: <span id="cart-count" style="color: #1976d2;">0</span></div>
+                <div>Ví tiền: <span class="wallet-amount" id="wallet-display">100.000đ</span></div>
+            </div>
+            
+            <p style="text-align: center; margin-bottom: 15px; font-weight: bold; color: #388e3c;">
+                Bé hãy tìm các món đồ có khuyến mãi nhé!
+            </p>
+
+            <div class="shop-grid" id="shop-grid">
+                <div class="product-card">
+                    <div class="product-icon">🥛</div>
+                    <div class="product-name">Sữa Hộp</div>
+                    <div class="product-price">30.000đ</div>
+                    <div id="action-sua_thuong">
+                        <button class="btn btn-blue product-btn" onclick="buyItem('sua_thuong', 30000)">Thêm vào giỏ</button>
+                    </div>
+                </div>
+
+                <div class="product-card" style="border-color: #ff9800;">
+                    <div class="discount-badge badge-red">-33% Giảm Giá!</div>
+                    <div class="product-icon">🥛</div>
+                    <div class="product-name" style="color: #ff9800;">Sữa Hộp (Khuyến Mãi)</div>
+                    <div class="product-old-price">30.000đ</div>
+                    <div class="product-price">20.000đ</div>
+                    <div id="action-sua_khuyen_mai">
+                        <button class="btn btn-blue product-btn" onclick="buyItem('sua_khuyen_mai', 20000)">Thêm vào giỏ</button>
+                    </div>
+                </div>
+
+                <div class="product-card" style="border-color: #9c27b0;">
+                    <div class="discount-badge badge-purple">Mua 2 Tính Tiền 1</div>
+                    <div class="product-icon">🧩🧩</div>
+                    <div class="product-name" style="color: #9c27b0;">Combo Xếp Hình</div>
+                    <div class="product-old-price">120.000đ</div>
+                    <div class="product-price">60.000đ</div>
+                    <div id="action-do_choi_combo">
+                        <button class="btn btn-blue product-btn" onclick="buyItem('do_choi_combo', 60000)">Thêm vào giỏ</button>
+                    </div>
+                </div>
+
+                <div class="product-card" style="border-color: #4caf50;">
+                    <div class="discount-badge badge-green">Flash Sale -50%</div>
+                    <div class="product-icon">🍭</div>
+                    <div class="product-name" style="color: #4caf50;">Kẹo Mút Ngọt</div>
+                    <div class="product-old-price">10.000đ</div>
+                    <div class="product-price">5.000đ</div>
+                    <div id="action-keo_flashsale">
+                        <button class="btn btn-blue product-btn" onclick="buyItem('keo_flashsale', 5000)">Thêm vào giỏ</button>
+                    </div>
+                </div>
+
+                <!-- Sản phẩm Mới 1: Bánh quy Đồng giá -->
+                <div class="product-card" style="border-color: #ff9800;">
+                    <div class="discount-badge badge-orange">Đồng Giá 10k</div>
+                    <div class="product-icon">🍪</div>
+                    <div class="product-name" style="color: #ff9800;">Bánh Quy Mứt</div>
+                    <div class="product-old-price">20.000đ</div>
+                    <div class="product-price">10.000đ</div>
+                    <div id="action-banh_dong_gia">
+                        <button class="btn btn-blue product-btn" onclick="buyItem('banh_dong_gia', 10000)">Thêm vào giỏ</button>
+                    </div>
+                </div>
+
+                <!-- Sản phẩm Mới 2: Bút màu Mua 1 Tặng 1 -->
+                <div class="product-card" style="border-color: #2196f3;">
+                    <div class="discount-badge badge-blue">Mua 1 Tặng 1</div>
+                    <div class="product-icon">🖍️</div>
+                    <div class="product-name" style="color: #2196f3;">Hộp Bút Màu</div>
+                    <div class="product-old-price">30.000đ</div>
+                    <div class="product-price">15.000đ</div>
+                    <div id="action-but_mau_bogo">
+                        <button class="btn btn-blue product-btn" onclick="buyItem('but_mau_bogo', 15000)">Thêm vào giỏ</button>
+                    </div>
+                </div>
+
+                <!-- Sản phẩm Mới 3: Truyện tranh Hoàn tiền -->
+                <div class="product-card" style="border-color: #ffc107;">
+                    <div class="discount-badge badge-gold">Hoàn Tiền 10k</div>
+                    <div class="product-icon">📚</div>
+                    <div class="product-name" style="color: #b8860b;">Truyện Cổ Tích</div>
+                    <div class="product-old-price">40.000đ</div>
+                    <div class="product-price">40.000đ</div>
+                    <div id="action-truyen_hoan_tien">
+                        <button class="btn btn-blue product-btn" onclick="buyItem('truyen_hoan_tien', 40000)">Thêm vào giỏ</button>
+                    </div>
+                </div>
+
+                <!-- Sản phẩm Mới 4: Táo thường (Không khuyến mãi) -->
+                <div class="product-card">
+                    <div class="product-icon">🍎</div>
+                    <div class="product-name">Táo Đỏ (Thường)</div>
+                    <div class="product-price">12.000đ</div>
+                    <div id="action-tao_thuong">
+                        <button class="btn btn-blue product-btn" onclick="buyItem('tao_thuong', 12000)">Thêm vào giỏ</button>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-green" style="margin-top: auto;" onclick="goToScene3()">Ra Quầy Thanh Toán ➡️</button>
+        </div>
+
+        <!-- ================= MÀN 3: TIẾT KIỆM HEO ĐẤT ================= -->
+        <div id="scene-3" class="scene">
+            <h1 style="color: #e65100; font-size: 1.8rem; margin-bottom: 10px;">Heo Đất Tiết Kiệm</h1>
+            <p id="savings-msg" style="font-size: 1.1rem; color: #555; margin-bottom: 20px;">
+                Bé đã mua sắm rất ngoan! Bé còn dư <b><span id="savings-display">0đ</span></b>.
+            </p>
+
+            <div class="money-to-save" id="money-emoji">💵</div>
+            <div class="piggy-bank" id="piggy-btn" onclick="feedPiggy()">🐷</div>
+
+            <button class="btn btn-blue" id="btn-feed-pig" onclick="feedPiggy()">Cho Heo Ăn Tiền Thừa 💰</button>
+            <button class="btn btn-green" id="btn-report" style="display: none; margin-top: 10px;" onclick="showReport()">Xem Bảng Xếp Hạng 🏆</button>
+            <button class="btn btn-blue" id="btn-restart" style="display: none; margin-top: 15px; background: #607d8b; box-shadow: 0 6px 0 #455a64;" onclick="location.reload()">Chơi Lại Từ Đầu 🔄</button>
+        </div>
+
+        <!-- ================= COMPONENT CHUNG ================= -->
+        <!-- Overlay & Modal -->
+        <div class="overlay" id="main-modal">
+            <div class="modal">
+                <div style="font-size: 60px; margin-bottom: 10px;" id="modal-icon">🎉</div>
+                <h2 id="modal-title">Chúc mừng bé!</h2>
+                <div id="modal-desc">Nội dung thông báo</div>
+                <button class="btn btn-green" style="width: 100%; margin-top: 15px;" id="modal-btn" onclick="goToScene2()">Tiếp tục</button>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div class="toast" id="toast-msg">
+            Bé ơi, thông báo ở đây nè!
+        </div>
+
+    </div>
+
+    <script>
+        // --- TRẠNG THÁI ỨNG DỤNG (STATE) ---
+        let workClicks = 0;
+        const maxWorkClicks = 10; // Tăng lên 10 task cho minigame
+        let budget = 0;
+        let cartItems = 0;
+        let currentJob = "";
+        
+        // Các biến cho minigame
+        let taskInterval;
+        let currentJobAssets = [];
+
+        // Từ điển biểu tượng công việc theo nghề
+        const jobData = {
+            'Làm văn phòng': ['💻', '📞', '📝', '🗂️', '🖨️'],
+            'Bán hàng': ['📦', '🏷️', '🧹', '🛍️', '⚖️'],
+            'Dạy học': ['📖', '✍️', '🎒', '📐', '🖍️'],
+            'Xây dựng': ['🧱', '🔨', '🔧', '🚧', '🚜']
+        };
+        
+        // Quản lý số lượng từng món trong giỏ
+        let cartQuantities = {
+            'sua_thuong': 0,
+            'sua_khuyen_mai': 0,
+            'do_choi_combo': 0,
+            'keo_flashsale': 0,
+            'banh_dong_gia': 0,
+            'but_mau_bogo': 0,
+            'truyen_hoan_tien': 0,
+            'tao_thuong': 0
+        };
+
+        // --- HỆ THỐNG ÂM THANH (TONE.JS) ---
+        let audioInitialized = false;
+        let mainSynth, coinSynth, errorSynth;
+
+        async function initAudio() {
+            if (!audioInitialized) {
+                await Tone.start();
+                mainSynth = new Tone.Synth().toDestination();
+                coinSynth = new Tone.PolySynth(Tone.Synth).toDestination();
+                // Âm thanh trầm báo lỗi
+                errorSynth = new Tone.Synth({ oscillator: { type: 'triangle' }, envelope: { attack: 0.1, decay: 0.2, sustain: 0, release: 0.1 } }).toDestination();
+                audioInitialized = true;
+            }
+        }
+
+        function playPop() {
+            if (audioInitialized) mainSynth.triggerAttackRelease("C6", "32n");
+        }
+        function playCoin() {
+            // Giả lập tiếng đồng xu/tiền (Mario style)
+            if (audioInitialized) coinSynth.triggerAttackRelease(["B5", "E6"], "16n");
+        }
+        function playError() {
+            if (audioInitialized) errorSynth.triggerAttackRelease("C3", "8n");
+        }
+        function playSuccess() {
+            if (audioInitialized) coinSynth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "4n");
+        }
+
+        // --- CÁC HÀM TIỆN ÍCH ---
+        const formatMoney = (amount) => {
+            return new Intl.NumberFormat('vi-VN').format(amount) + 'đ';
+        };
+
+        const showToast = (message, isError = true) => {
+            const toast = document.getElementById('toast-msg');
+            toast.innerText = message;
+            toast.style.background = isError ? '#d32f2f' : '#388e3c';
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        };
+
+        const showModal = (icon, title, desc, btnText, btnAction) => {
+            document.getElementById('modal-icon').innerText = icon;
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerHTML = desc;
+            
+            const btn = document.getElementById('modal-btn');
+            btn.innerText = btnText;
+            btn.onclick = () => {
+                closeModal();
+                if(btnAction) btnAction();
+            };
+            
+            document.getElementById('main-modal').classList.add('active');
+        };
+
+        const closeModal = () => {
+            document.getElementById('main-modal').classList.remove('active');
+        };
+
+        const switchScene = (sceneId) => {
+            document.querySelectorAll('.scene').forEach(el => el.classList.remove('active'));
+            document.getElementById(sceneId).classList.add('active');
+        };
+
+        // --- LOGIC MÀN 1: LÀM VIỆC ---
+        function selectJob(emoji, jobName) {
+            initAudio(); // Kích hoạt Audio Context từ tương tác đầu tiên của người dùng
+            playPop();
+            currentJob = jobName;
+            currentJobAssets = jobData[jobName]; // Nạp bộ icon tương ứng với nghề
+            workClicks = 0;
+            
+            // Ẩn vùng chọn nghề, hiện vùng làm việc
+            document.getElementById('job-selection-area').style.display = 'none';
+            
+            const workArea = document.getElementById('work-action-area');
+            workArea.style.display = 'flex';
+            
+            document.getElementById('selected-job-text').innerText = jobName.toLowerCase();
+            document.getElementById('work-progress').style.width = '0%';
+            document.getElementById('minigame-instruction').style.display = 'block';
+
+            // Xoá các bong bóng cũ nếu có
+            document.querySelectorAll('.task-bubble').forEach(el => el.remove());
+
+            // Bắt đầu minigame sau 1 giây
+            setTimeout(startMiniGame, 1000);
+        }
+
+        function startMiniGame() {
+            document.getElementById('minigame-instruction').style.display = 'none';
+            spawnTask(); // Khởi tạo việc đầu tiên
+            // Cứ mỗi 0.9 giây sẽ xuất hiện 1 công việc mới
+            taskInterval = setInterval(spawnTask, 900);
+        }
+
+        function spawnTask() {
+            if (workClicks >= maxWorkClicks) {
+                clearInterval(taskInterval);
+                return;
+            }
+
+            const area = document.getElementById('minigame-area');
+            const bubble = document.createElement('div');
+            bubble.className = 'task-bubble';
+            
+            // Chọn ngẫu nhiên 1 biểu tượng công việc
+            const icon = currentJobAssets[Math.floor(Math.random() * currentJobAssets.length)];
+            bubble.innerText = icon;
+
+            // Tính toán vị trí ngẫu nhiên (Giữ bóng không bị tràn ra ngoài khung 220px)
+            const maxX = area.clientWidth - 65;
+            const maxY = area.clientHeight - 65;
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+
+            bubble.style.left = randomX + 'px';
+            bubble.style.top = randomY + 'px';
+
+            // Gắn sự kiện click
+            bubble.onclick = (e) => handleTaskClick(e, bubble);
+
+            // Công việc sẽ tự biến mất sau 1.8 giây nếu bé không nhanh tay ấn vào (Gây áp lực thời gian)
+            const disappearTimer = setTimeout(() => {
+                if(bubble.parentNode) {
+                    bubble.style.transform = 'scale(0)';
+                    setTimeout(() => bubble.remove(), 200);
+                }
+            }, 1800);
+
+            // Lưu timer vào element để xoá nếu bé click kịp
+            bubble.dataset.timer = disappearTimer;
+
+            area.appendChild(bubble);
+        }
+
+        function handleTaskClick(event, bubbleElement) {
+            if (workClicks >= maxWorkClicks) return;
+            
+            playPop();
+            
+            // Hủy timer tự biến mất
+            clearTimeout(bubbleElement.dataset.timer);
+            bubbleElement.remove();
+            
+            workClicks++;
+
+            // Cập nhật thanh tiến trình
+            const progressPercent = (workClicks / maxWorkClicks) * 100;
+            document.getElementById('work-progress').style.width = `${progressPercent}%`;
+
+            // Tạo hiệu ứng tiền vàng/giọt mồ hôi rơi tại vị trí click
+            const coin = document.createElement('div');
+            coin.innerText = (workClicks % 2 === 0) ? '💦' : '💰'; // Xen kẽ mồ hôi và tiền
+            coin.className = 'coin-effect';
+            
+            const container = document.getElementById('app-container').getBoundingClientRect();
+            coin.style.left = (event.clientX - container.left - 15) + 'px';
+            coin.style.top = (event.clientY - container.top - 15) + 'px';
+            document.getElementById('scene-1').appendChild(coin);
+
+            setTimeout(() => { coin.remove(); }, 1000);
+
+            // Nếu đủ click -> Hiện popup giải thích sâu sắc
+            if (workClicks === maxWorkClicks) {
+                playSuccess();
+                clearInterval(taskInterval);
+                // Dọn sạch các bóng còn sót
+                document.querySelectorAll('.task-bubble').forEach(el => el.remove());
+
+                setTimeout(() => {
+                    budget = 100000;
+                    const descHTML = `
+                        <p style="margin-bottom: 10px;">Bé thấy không, để có tiền, ba mẹ phải chạy đua với thời gian, liên tục giải quyết rất nhiều công việc <b>${currentJob.toLowerCase()}</b> mệt nhọc mà không được nghỉ ngơi.</p>
+                        <p style="color: #d32f2f; font-weight: bold; background: #ffebee; padding: 10px; border-radius: 10px;">Đổi lại sự vất vả đó, tuần này ba mẹ được nhận lương và trích ra tặng bé ${formatMoney(budget)} tiền tiêu vặt.</p>
+                        <p style="margin-top: 10px;">Bé hãy nhớ trân trọng mồ hôi công sức của ba mẹ và chi tiêu thật thông minh nhé!</p>
+                    `;
+                    showModal(
+                        '💖', 
+                        'Hoàn Thành Công Việc!', 
+                        descHTML, 
+                        'Nhận tiền & Đi Siêu Thị 🛒', 
+                        goToScene2
+                    );
+                }, 800);
+            }
+        }
+
+        // --- LOGIC MÀN 2: SIÊU THỊ ---
+        function goToScene2() {
+            switchScene('scene-2');
+            updateWalletUI();
+        }
+
+        function updateWalletUI() {
+            document.getElementById('wallet-display').innerText = formatMoney(budget);
+            document.getElementById('cart-count').innerText = cartItems;
+        }
+
+        function renderActionUI(itemId, price) {
+            const container = document.getElementById('action-' + itemId);
+            const qty = cartQuantities[itemId];
+            
+            if (qty === 0) {
+                container.innerHTML = `<button class="btn btn-blue product-btn" onclick="buyItem('${itemId}', ${price})">Thêm vào giỏ</button>`;
+            } else {
+                container.innerHTML = `
+                    <div class="qty-controls">
+                        <button class="qty-btn qty-btn-minus" onclick="reduceItem('${itemId}', ${price})">-</button>
+                        <span class="qty-val">${qty}</span>
+                        <button class="qty-btn qty-btn-plus" onclick="buyItem('${itemId}', ${price})">+</button>
+                    </div>
+                `;
+            }
+        }
+
+        function reduceItem(itemId, price) {
+            if (cartQuantities[itemId] > 0) {
+                initAudio();
+                playPop();
+                cartQuantities[itemId]--;
+                budget += price; // Hoàn tiền vào ví
+                
+                // Thu hồi lại khoản tiền siêu thị đã hoàn (nếu bé trả lại truyện tranh)
+                if (itemId === 'truyen_hoan_tien') {
+                    budget -= 10000;
+                }
+
+                cartItems--;
+                updateWalletUI();
+                renderActionUI(itemId, price);
+            }
+        }
+
+        function buyItem(itemId, price) {
+            initAudio(); // Đảm bảo audio hoạt động nếu user bỏ qua màn 1
+            if (budget < price) {
+                playError();
+                showToast("Ôi! Ví của bé không đủ tiền để mua món này rồi.", true);
+                const wallet = document.getElementById('wallet-display');
+                wallet.style.transform = "scale(1.2)";
+                setTimeout(() => { wallet.style.transform = "scale(1)"; }, 200);
+                return;
+            }
+
+            budget -= price;
+            
+            // Xử lý cộng tiền hoàn (Cashback) vào ví ngay lập tức
+            if (itemId === 'truyen_hoan_tien') {
+                budget += 10000;
+            }
+
+            playCoin();
+            cartItems++;
+            cartQuantities[itemId]++;
+            updateWalletUI();
+            renderActionUI(itemId, price); // Cập nhật lại giao diện nút bấm thành dạng số lượng
+            
+            // Hiện bảng giải thích các chương trình khuyến mãi (CHỈ LẦN ĐẦU TIÊN MUA)
+            if (cartQuantities[itemId] === 1) {
+                if (itemId === 'sua_thuong' || itemId === 'tao_thuong') {
+                    showModal(
+                        '💡', 
+                        'Mua sắm thông thường', 
+                        'Bé vừa mua món đồ với giá gốc.<br><br><span style="color: #d32f2f; font-weight: bold;">Mẹo nhỏ:</span> Lần sau bé thử quan sát và tìm các món đồ có gắn nhãn màu sắc để được giảm giá nhé, như vậy bé sẽ dư được nhiều tiền bỏ heo đất hơn!', 
+                        'Bé nhớ rồi', 
+                        null
+                    );
+                } else if (itemId === 'sua_khuyen_mai') {
+                    showModal(
+                        '📉', 
+                        'Giảm giá là gì?', 
+                        '<span style="color: #f44336; font-weight: bold;">Giảm giá</span> nghĩa là siêu thị bán rẻ hơn mức bình thường để khuyến khích mọi người mua hàng.<br><br>Bé chọn hộp sữa này đã tiết kiệm được <b>10.000đ</b> so với hộp bình thường đấy! Bé thật giỏi!', 
+                        'Tuyệt vời', 
+                        null
+                    );
+                } else if (itemId === 'do_choi_combo') {
+                    showModal(
+                        '🎁', 
+                        'Combo / Mua chung là gì?', 
+                        '<span style="color: #9c27b0; font-weight: bold;">Combo (Gói sản phẩm)</span> nghĩa là khi bé mua nhiều món cùng một lúc, siêu thị sẽ tính giá rẻ hơn rất nhiều so với khi bé mua lẻ từng món.<br><br>Lựa chọn rất thông minh giúp bé tiết kiệm được tiền!', 
+                        'Hoan hô', 
+                        null
+                    );
+                } else if (itemId === 'keo_flashsale') {
+                    showModal(
+                        '⚡', 
+                        'Flash Sale là gì?', 
+                        '<span style="color: #4caf50; font-weight: bold;">Flash Sale (Giờ vàng)</span> là chương trình bán đồ siêu rẻ nhưng chỉ diễn ra trong thời gian rất ngắn. Ai nhanh tay và tinh mắt mới mua được!<br><br>Bé đã chớp đúng thời cơ để mua kẹo rẻ được một nửa giá luôn!', 
+                        'Thích quá', 
+                        null
+                    );
+                } else if (itemId === 'banh_dong_gia') {
+                    showModal(
+                        '🏷️', 
+                        'Đồng Giá là gì?', 
+                        '<span style="color: #ff9800; font-weight: bold;">Đồng Giá</span> nghĩa là tất cả các mặt hàng trong khu vực này đều được bán chung một mức giá rẻ giống nhau, dù giá gốc của chúng có đắt hơn.<br><br>Bé đã mua được hộp bánh với giá hời 10.000đ!', 
+                        'Tuyệt quá', 
+                        null
+                    );
+                } else if (itemId === 'but_mau_bogo') {
+                    showModal(
+                        '🖍️', 
+                        'Mua 1 Tặng 1 là gì?', 
+                        '<span style="color: #2196f3; font-weight: bold;">Mua 1 Tặng 1</span> nghĩa là bé chỉ cần trả tiền cho 1 món đồ, nhưng cửa hàng sẽ tặng thêm cho bé 1 món y hệt miễn phí!<br><br>Bé có 2 hộp bút màu mà chỉ tốn tiền 1 hộp thôi!', 
+                        'Quá đã', 
+                        null
+                    );
+                } else if (itemId === 'truyen_hoan_tien') {
+                    showModal(
+                        '💰', 
+                        'Hoàn Tiền (Cashback) là gì?', 
+                        '<span style="color: #b8860b; font-weight: bold;">Hoàn Tiền</span> nghĩa là sau khi bé mua hàng, cửa hàng sẽ tặng lại bé một khoản tiền nhỏ trực tiếp vào ví.<br><br>Bé vừa mua truyện giá 40.000đ và được cửa hàng trả lại 10.000đ vào ví ngay lập tức đấy! Bé hãy nhìn số tiền trong ví tăng lên nhé!', 
+                        'Thật kỳ diệu', 
+                        null
+                    );
+                }
+            }
+        }
+
+        // --- LOGIC MÀN 3: TIẾT KIỆM ---
+        function goToScene3() {
+            switchScene('scene-3');
+            
+            const savingsDisplay = document.getElementById('savings-display');
+            savingsDisplay.innerText = formatMoney(budget);
+
+            const moneyEmoji = document.getElementById('money-emoji');
+            const feedBtn = document.getElementById('btn-feed-pig');
+            const reportBtn = document.getElementById('btn-report');
+
+            if (budget === 0) {
+                document.getElementById('savings-msg').innerHTML = "Bé đã tiêu hết sạch tiền mất rồi! 😅 Lần sau bé nhớ mua sắm ít lại để chừa tiền bỏ heo đất nhé!";
+                moneyEmoji.style.display = 'none';
+                feedBtn.style.display = 'none';
+                reportBtn.style.display = 'inline-block';
+            }
+        }
+
+        function feedPiggy() {
+            if (budget <= 0) return;
+            
+            initAudio();
+            playPop();
+
+            const piggy = document.getElementById('piggy-btn');
+            const moneyEmoji = document.getElementById('money-emoji');
+            const feedBtn = document.getElementById('btn-feed-pig');
+            const reportBtn = document.getElementById('btn-report');
+
+            const flyingMoney = document.createElement('div');
+            flyingMoney.innerText = '💵';
+            flyingMoney.className = 'money-fly';
+            flyingMoney.style.left = (moneyEmoji.offsetLeft + 10) + 'px';
+            flyingMoney.style.top = moneyEmoji.offsetTop + 'px';
+            document.getElementById('scene-3').appendChild(flyingMoney);
+
+            moneyEmoji.style.opacity = '0';
+            feedBtn.disabled = true;
+
+            setTimeout(() => {
+                piggy.classList.add('shake');
+                playCoin(); // Âm thanh rớt tiền vào heo
+                flyingMoney.remove();
+                
+                document.getElementById('savings-display').innerText = formatMoney(0);
+                document.getElementById('savings-msg').innerHTML = "Tuyệt vời! Số tiền thừa đã được cất an toàn trong Heo Đất.";
+            }, 600); 
+
+            setTimeout(() => {
+                piggy.classList.remove('shake');
+                feedBtn.style.display = 'none';
+                reportBtn.style.display = 'inline-block';
+                
+                playSuccess();
+                showReport();
+            }, 1200);
+        }
+
+        // --- BẢNG XẾP HẠNG THÀNH TÍCH ---
+        function showReport() {
+            let totalBought = 0;
+            let smartBought = 0;
+            const smartItemsList = ['sua_khuyen_mai', 'do_choi_combo', 'keo_flashsale', 'banh_dong_gia', 'but_mau_bogo', 'truyen_hoan_tien'];
+
+            for (let item in cartQuantities) {
+                totalBought += cartQuantities[item];
+                if (smartItemsList.includes(item)) {
+                    smartBought += cartQuantities[item];
+                }
+            }
+
+            // Tính điểm: Mỗi món thông minh +10đ, mỗi 10k tiết kiệm +5đ
+            let savedMoney = budget; // budget lúc này ở heo đất
+            let score = (smartBought * 10) + (Math.floor(savedMoney / 10000) * 5);
+            
+            let rankIcon = "🥉";
+            let rankName = "Bé Yêu Mua Sắm";
+            let rankColor = "#795548"; // Màu đồng
+
+            if (score >= 50) {
+                rankIcon = "👑";
+                rankName = "Vua Tiết Kiệm & Săn Sale";
+                rankColor = "#f44336"; // Đỏ rực
+            } else if (score >= 30) {
+                rankIcon = "🌟";
+                rankName = "Khách Hàng Thông Thái";
+                rankColor = "#ff9800"; // Vàng cam
+            } else if (score > 0 || savedMoney > 0) {
+                rankIcon = "🥈";
+                rankName = "Chuyên Gia Tập Sự";
+                rankColor = "#9c27b0"; // Tím
+            }
+
+            const reportHTML = `
+                <div class="rank-title" style="color: ${rankColor};">${rankIcon} ${rankName}</div>
+                <div class="report-card">
+                    <div class="report-item"><span>🛒 Tổng số món đã mua:</span> <span>${totalBought}</span></div>
+                    <div class="report-item"><span>🎯 Món săn Sale (Thông minh):</span> <span style="color: #e91e63;">${smartBought}</span></div>
+                    <div class="report-item"><span>💰 Tiền nhét heo đất:</span> <span style="color: #f57c00;">${formatMoney(savedMoney)}</span></div>
+                    <div class="report-item" style="border-top: 1px solid #ccc; padding-top: 5px; margin-top: 5px;"><span>🏆 Điểm thành tích:</span> <span>${score} điểm</span></div>
+                </div>
+                <p style="font-size: 0.95rem; color: #555;">Bé hãy chơi lại và thử săn thật nhiều đồ khuyến mãi hoặc tiết kiệm nhiều tiền hơn để đạt danh hiệu <b>Vua Tiết Kiệm & Săn Sale</b> nhé!</p>
+            `;
+
+            showModal(
+                '🏅', 
+                'Bảng Xếp Hạng Của Bé', 
+                reportHTML, 
+                'Đóng', 
+                () => {
+                    document.getElementById('btn-restart').style.display = 'inline-block';
+                }
+            );
+        }
+    </script>
+</body>
+</html>
